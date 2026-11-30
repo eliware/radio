@@ -1,5 +1,16 @@
 # Release Notes
 
+## 15.2.3 — 2026-11-29
+
+### Added
+
+- Supports per-dongle `SDR_SAMPLE_RATE` values in channel environment files.
+- Validates RTL-SDR sample-rate ranges and matching rates for channels on one dongle.
+
+### Changed
+
+- Updates resolved dependencies, with `@eliware/common` 15.2.0 and `ws` 8.23.1.
+
 ## 15.2.2 — 2026-11-24
 
 ### Added

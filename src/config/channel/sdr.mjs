@@ -23,4 +23,10 @@ export default function validateSdrSettings(values) {
   if (!Number.isFinite(gain) || gain < 0 || gain > 49.6)
     throw new Error("SDR_GAIN must be a number from 0 to 49.6 dB");
   values.SDR_GAIN = String(gain);
+  const sampleRate = Number(values.SDR_SAMPLE_RATE ?? 2560000);
+  if (!Number.isInteger(sampleRate) || sampleRate < 225001 || sampleRate > 3200000)
+    throw new Error("SDR_SAMPLE_RATE must be an integer from 225001 to 3200000 Hz");
+  if (sampleRate > 300000 && sampleRate < 900001)
+    throw new Error("SDR_SAMPLE_RATE must be 225001 to 300000 or 900001 to 3200000 Hz");
+  values.SDR_SAMPLE_RATE = String(sampleRate);
 }

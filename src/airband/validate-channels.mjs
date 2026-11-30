@@ -20,6 +20,11 @@ export default function validateAirbandChannels(channels) {
       throw new Error(`Channels on SDR ${serial} need finite SDR_GAIN values`);
     const gains = new Set(gainValues);
     if (gains.size > 1) throw new Error(`Channels on SDR ${serial} must use the same SDR_GAIN`);
+    const sampleRates = new Set(
+      group.map(({ SDR_SAMPLE_RATE }) => Number(SDR_SAMPLE_RATE ?? 2560000)),
+    );
+    if (sampleRates.size > 1)
+      throw new Error(`Channels on SDR ${serial} must use the same SDR_SAMPLE_RATE`);
   }
   return channels;
 }

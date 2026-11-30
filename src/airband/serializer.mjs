@@ -4,6 +4,7 @@ export default function serializeAirbandConfig(channels) {
     const frequencies = group.map(({ FREQUENCY_MHZ }) => Number(FREQUENCY_MHZ));
     const centerfreq = ((Math.min(...frequencies) + Math.max(...frequencies)) / 2).toFixed(4);
     const gain = Number(group[0].SDR_GAIN ?? 10);
+    const sampleRate = (Number(group[0].SDR_SAMPLE_RATE ?? 2560000) / 1000000).toString();
     const entries = group.map((channel) => {
       const frequency = Number(channel.FREQUENCY_MHZ).toFixed(4);
       const tone = Number(channel.CTCSS_HZ).toFixed(1);
@@ -14,7 +15,7 @@ export default function serializeAirbandConfig(channels) {
       continuous = false; }); }`;
     });
     return `{ type = "rtlsdr"; serial = "${serial}"; gain = ${gain};
-      sample_rate = 2.56; centerfreq = ${centerfreq}; channels: (${entries.join(",")}); }`;
+      sample_rate = ${sampleRate}; centerfreq = ${centerfreq}; channels: (${entries.join(",")}); }`;
   });
   return `fft_size = 256; devices: (${devices.join(",")});`;
 }

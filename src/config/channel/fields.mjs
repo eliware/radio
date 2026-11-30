@@ -9,6 +9,7 @@ const supportedFields = new Set([
   "FREQUENCY_MHZ",
   "CTCSS_HZ",
   "SDR_GAIN",
+  "SDR_SAMPLE_RATE",
   "TONE",
   "RNNOISE",
   "TOKEN",

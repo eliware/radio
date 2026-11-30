@@ -25,6 +25,9 @@ test.each([
   "SDR_GAIN=invalid\n",
   "SDR_GAIN=-1\n",
   "SDR_GAIN=49.7\n",
+  "SDR_SAMPLE_RATE=64000\n",
+  "SDR_SAMPLE_RATE=500000\n",
+  "SDR_SAMPLE_RATE=3200001\n",
 ])("rejects invalid SDR settings: %s", (patch) =>
   expect(() => validateSdrSettings({ ...valid, ...parseEnv(patch) })).toThrow(),
 );
@@ -33,7 +36,17 @@ test("normalizes the UDP port and defaults tuner gain", () => {
   const settings = { ...valid, UDP_PORT: "015581" };
   delete settings.SDR_GAIN;
   validateSdrSettings(settings);
-  expect(settings).toMatchObject({ UDP_PORT: "15581", SDR_GAIN: "10" });
+  expect(settings).toMatchObject({
+    UDP_PORT: "15581",
+    SDR_GAIN: "10",
+    SDR_SAMPLE_RATE: "2560000",
+  });
+});
+
+test("accepts the lower RTL-SDR sample-rate range", () => {
+  const settings = { ...valid, SDR_SAMPLE_RATE: "256000" };
+  validateSdrSettings(settings);
+  expect(settings.SDR_SAMPLE_RATE).toBe("256000");
 });
 
 test("requires an SDR setting", () => {

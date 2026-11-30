@@ -59,11 +59,12 @@ services:
 
 The base Compose file mounts `.env` as `/run/radio/channel.env`. Add one read-only volume and
 container path for every new channel file. Give each channel a unique `UDP_PORT`.
-Channels sharing a dongle use matching `SDR_SERIAL` and `SDR_GAIN` values.
+Channels sharing a dongle use matching `SDR_SERIAL`, `SDR_GAIN`, and `SDR_SAMPLE_RATE` values.
 
 Channels with the same `SDR_SERIAL` share a dongle when their frequencies span at most 2.4 MHz. They
-must use matching `SDR_GAIN` and distinct `UDP_PORT` values. `SDR_GAIN` controls tuner amplification
-in dB. Begin with a low value. Use the exact Zello channel name and production `ISSUER`
+must use matching `SDR_GAIN` and `SDR_SAMPLE_RATE` values and distinct `UDP_PORT` values.
+`SDR_GAIN` controls tuner amplification in dB. Begin with a low value. Use the exact Zello channel
+name and production `ISSUER`
 and `PRIVATE_KEY` from its developer credentials. Do not use a sample development token.
 
 Keep all channel files private. They contain account passwords and private signing keys. Git and the
@@ -98,6 +99,7 @@ values. Copy `.env.example` to see placeholders for required values. The table l
 | `PRIVATE_KEY`           | Yes        | PEM private key used to sign a production JWT.                   |
 | `SDR_SERIAL`            | Yes        | RTL-SDR serial with letters, digits, underscores, or hyphens.    |
 | `SDR_GAIN`              | No         | Tuner amplification from 0 to 49.6 dB. Default: 10.              |
+| `SDR_SAMPLE_RATE`       | No         | RTL-SDR sample rate in Hz. Default: 2560000.                     |
 | `FREQUENCY_MHZ`         | Yes        | Receive frequency from 24 through 1766 MHz.                      |
 | `CTCSS_HZ`              | Yes        | CTCSS tone from 67 through 254.1 Hz.                             |
 | `TONE`                  | Yes        | Startup test tone from 200 through 3000 Hz.                      |
@@ -110,6 +112,10 @@ values. Copy `.env.example` to see placeholders for required values. The table l
 | `BROADCASTIFY_PASSWORD` | If enabled | Source password from the Broadcastify Technicals page.           |
 | `BROADCASTIFY_NAME`     | No         | Optional stream title. Defaults to `CHANNEL`.                    |
 | `PUBLIC_KEY`            | No         | Reference value only. The app does not read it.                  |
+
+RTL-SDR devices accept sample rates from 225001 to 300000 Hz, or from 900001 to 3200000 Hz.
+Rates under 1000000 Hz can narrow the channel and make radio messages hard to understand. Keep the
+default until you test lower rates on each channel.
 
 `RNNOISE` must be an integer from 0 through 100. `RNNOISE=100` sends fully noise-reduced audio.
 `RNNOISE=80` combines 80% noise-reduced audio with 20% unprocessed audio. `RNNOISE=0` sends the
@@ -169,7 +175,7 @@ reports include the suppression count and error details.
 
 Airband groups channels by `SDR_SERIAL` and sets each dongle's center frequency between its lowest
 and highest channel frequencies. It samples each dongle at 2.56 MHz, which allows a 2.4 MHz span.
-It uses the shared `SDR_GAIN`, an 8 kHz NFM channel filter, and 300 µs de-emphasis. It sends mono
+It uses the shared `SDR_GAIN` and `SDR_SAMPLE_RATE`, an 8 kHz NFM channel filter, and 300 µs de-emphasis. It sends mono
 16 kHz float audio to `127.0.0.1` at each channel's `UDP_PORT`.
 
 ## Health and readiness
