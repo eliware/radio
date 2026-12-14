@@ -4,16 +4,13 @@
 
 ### Added
 
-- Supports per-dongle `SDR_SAMPLE_RATE` values in channel environment files.
+- Supports a configurable `SDR_SAMPLE_RATE` for each receiver.
 
 ### Changed
 
-- Applies the audited package description and keywords.
-- Sets the default HTTP status port to repository ID 3080.
-- Updates `@eliware/common`, `@eliware/resampler`, and `@eliware/test` to 19.0.0.
-- Updates `ws` to 8.23.2.
-- Updates the package development version to 19.0.0.
-- Validates RTL-SDR sample-rate ranges and matching rates for channels on one dongle.
+- Requires channels that share a dongle to use the same sample rate.
+- Limits shared-dongle frequency spans to the configured sample bandwidth and 2.4 MHz maximum.
+- Changes the default HTTP status port from 1400 to 3080. Update status checks to use port 3080.
 
 ## 15.2.2 — 2026-11-24
 

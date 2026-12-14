@@ -60,13 +60,12 @@ services:
 
 The base Compose file mounts `.env` as `/run/radio/channel.env`. Add one read-only volume and
 container path for every new channel file. Give each channel a unique `UDP_PORT`.
-Channels sharing a dongle use matching `SDR_SERIAL`, `SDR_GAIN`, and `SDR_SAMPLE_RATE` values.
 
-Channels sharing a dongle must use matching `SDR_GAIN` and `SDR_SAMPLE_RATE` values, distinct `UDP_PORT`
-values, and frequencies inside the sample band.
-`SDR_GAIN` controls tuner amplification in dB. Begin with a low value. Use the exact Zello channel
-name and production `ISSUER`
-and `PRIVATE_KEY` from its developer credentials. Do not use a sample development token.
+Channels that share a dongle must use the same `SDR_SERIAL`, `SDR_GAIN`, and `SDR_SAMPLE_RATE` values.
+Give each channel a distinct `UDP_PORT`. Keep every channel frequency inside the sample band.
+
+`SDR_GAIN` controls tuner amplification in dB. Start with a low value. Use the exact Zello channel
+name, production `ISSUER`, and `PRIVATE_KEY` from its developer credentials. Do not use a sample token.
 
 Keep all channel files private. They contain account passwords and private signing keys. Git and the
 Docker build context exclude them. Compose mounts them read-only inside the container.
@@ -114,13 +113,14 @@ values. Copy `.env.example` to see placeholders for required values. The table l
 | `BROADCASTIFY_NAME`     | No         | Optional stream title. Defaults to `CHANNEL`.                    |
 | `PUBLIC_KEY`            | No         | Reference value only. The app does not read it.                  |
 
-RTL-SDR devices accept sample rates from 225001 to 300000 Hz, or from 900001 to 3200000 Hz.
-Rates under 1000000 Hz can narrow the channel and make radio messages hard to understand. Keep the
-default until you test lower rates on each channel.
+Use sample rates from 225001 through 300000 Hz or from 900001 through 3200000 Hz.
 
-Keep shared-channel frequency spans no greater than both 2.4 MHz and the sample rate in MHz minus
-0.008 MHz. The 0.008 MHz allowance covers the configured 8 kHz channel filter. For example, a
-sample rate of 256000 Hz allows a span of 0.248 MHz.
+Rates less than 1000000 Hz can narrow the channel and make messages hard to understand. Keep the
+default until you test a lower rate on each channel.
+
+For shared dongles, limit the frequency span to the smaller of 2.4 MHz or the sample rate in MHz
+minus 0.008 MHz. The 0.008 MHz allowance covers the configured 8 kHz channel filter. A sample rate
+of 256000 Hz allows a span of 0.248 MHz.
 
 `RNNOISE` must be an integer from 0 through 100. `RNNOISE=100` sends fully noise-reduced audio.
 `RNNOISE=80` combines 80% noise-reduced audio with 20% unprocessed audio. `RNNOISE=0` sends the
