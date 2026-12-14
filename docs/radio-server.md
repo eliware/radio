@@ -6,8 +6,9 @@ The image uses CentOS Stream 10 with Node.js 26 from the Eliware CentOS 10 Node.
 
 ## What it does
 
-Each receiver uses its configured SDR serial, frequency, and CTCSS tone. Channels can share a
-dongle when they use the same serial and amplification, and their frequencies span no more than 2.4 MHz.
+Each receiver uses its configured SDR serial, frequency, sample rate, and CTCSS tone. Channels can
+share a dongle when they use the same serial, amplification, and sample rate. At the default sample
+rate, their maximum frequency span is 2.4 MHz.
 RTLSDR-Airband applies NFM demodulation, CTCSS detection, notch filtering, and de-emphasis. It sends
 audio while the configured CTCSS squelch is open.
 
@@ -61,8 +62,8 @@ The base Compose file mounts `.env` as `/run/radio/channel.env`. Add one read-on
 container path for every new channel file. Give each channel a unique `UDP_PORT`.
 Channels sharing a dongle use matching `SDR_SERIAL`, `SDR_GAIN`, and `SDR_SAMPLE_RATE` values.
 
-Channels with the same `SDR_SERIAL` share a dongle when their frequencies span at most 2.4 MHz. They
-must use matching `SDR_GAIN` and `SDR_SAMPLE_RATE` values and distinct `UDP_PORT` values.
+Channels sharing a dongle must use matching `SDR_GAIN` and `SDR_SAMPLE_RATE` values, distinct `UDP_PORT`
+values, and frequencies inside the sample band.
 `SDR_GAIN` controls tuner amplification in dB. Begin with a low value. Use the exact Zello channel
 name and production `ISSUER`
 and `PRIVATE_KEY` from its developer credentials. Do not use a sample development token.
@@ -116,6 +117,10 @@ values. Copy `.env.example` to see placeholders for required values. The table l
 RTL-SDR devices accept sample rates from 225001 to 300000 Hz, or from 900001 to 3200000 Hz.
 Rates under 1000000 Hz can narrow the channel and make radio messages hard to understand. Keep the
 default until you test lower rates on each channel.
+
+Keep shared-channel frequency spans no greater than both 2.4 MHz and the sample rate in MHz minus
+0.008 MHz. The 0.008 MHz allowance covers the configured 8 kHz channel filter. For example, a
+sample rate of 256000 Hz allows a span of 0.248 MHz.
 
 `RNNOISE` must be an integer from 0 through 100. `RNNOISE=100` sends fully noise-reduced audio.
 `RNNOISE=80` combines 80% noise-reduced audio with 20% unprocessed audio. `RNNOISE=0` sends the
@@ -174,8 +179,9 @@ channel output. The app suppresses repeated matching component errors for 60 sec
 reports include the suppression count and error details.
 
 Airband groups channels by `SDR_SERIAL` and sets each dongle's center frequency between its lowest
-and highest channel frequencies. It samples each dongle at 2.56 MHz, which allows a 2.4 MHz span.
-It uses the shared `SDR_GAIN` and `SDR_SAMPLE_RATE`, an 8 kHz NFM channel filter, and 300 µs de-emphasis. It sends mono
+and highest channel frequencies. Its default sample rate is 2.56 MHz. The validator limits the
+frequency span to the configured sample bandwidth. Airband uses the shared `SDR_GAIN` and
+`SDR_SAMPLE_RATE`, an 8 kHz NFM channel filter, and 300 µs de-emphasis. It sends mono
 16 kHz float audio to `127.0.0.1` at each channel's `UDP_PORT`.
 
 ## Health and readiness
@@ -256,8 +262,9 @@ change it, edit `LOG_LEVEL` in `compose.yaml` and run `docker compose up -d`. A 
 does not apply changed Compose environment values. Logs use timestamped JSON for Node.js messages.
 RTLSDR-Airband writes its own text messages to the same container log.
 
-Channels sharing an SDR serial must set `SDR_GAIN` identically. Their frequencies can span at most
-2.4 MHz. The app centers the dongle between their lowest and highest frequencies.
+Channels sharing an SDR serial must set `SDR_GAIN` and `SDR_SAMPLE_RATE` identically. Keep every
+channel frequency inside the configured sample bandwidth. The app centers the dongle between their
+lowest and highest frequencies.
 
 The status listener binds to all interfaces. Compose limits host access to loopback. If you change
 the port, update the published host mapping and health-check URL in `compose.yaml`.

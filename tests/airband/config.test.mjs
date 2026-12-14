@@ -28,6 +28,19 @@ test("creates config only after channel validation", () => {
   expect(() => createAirbandConfig([base, base])).toThrow("distinct UDP ports");
 });
 
+test("rejects shared channels outside the configured sample bandwidth", () => {
+  const narrowSampleChannels = [
+    { ...base, SDR_SAMPLE_RATE: "256000" },
+    {
+      ...base,
+      SDR_SAMPLE_RATE: "256000",
+      UDP_PORT: "15422",
+      FREQUENCY_MHZ: "157.1",
+    },
+  ];
+  expect(() => createAirbandConfig(narrowSampleChannels)).toThrow("0.248 MHz band");
+});
+
 test("rejects non-finite channel frequencies and tuner gains", () => {
   expect(() => validateAirbandChannels([{ ...base, FREQUENCY_MHZ: "NaN" }])).toThrow(
     "finite frequencies",

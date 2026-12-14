@@ -13,18 +13,21 @@ export default function validateAirbandChannels(channels) {
     const frequencies = group.map(({ FREQUENCY_MHZ }) => Number(FREQUENCY_MHZ));
     if (frequencies.some((frequency) => !Number.isFinite(frequency)))
       throw new Error(`Channels on SDR ${serial} need finite frequencies`);
-    if (Math.max(...frequencies) - Math.min(...frequencies) > 2.4)
-      throw new Error(`Channels on SDR ${serial} must fit within a 2.4 MHz band`);
+    const sampleRates = group.map(({ SDR_SAMPLE_RATE }) => Number(SDR_SAMPLE_RATE ?? 2560000));
+    if (sampleRates.some((sampleRate) => !Number.isFinite(sampleRate)))
+      throw new Error(`Channels on SDR ${serial} need finite SDR_SAMPLE_RATE values`);
+    const uniqueSampleRates = new Set(sampleRates);
+    if (uniqueSampleRates.size > 1)
+      throw new Error(`Channels on SDR ${serial} must use the same SDR_SAMPLE_RATE`);
+    const sampleBandwidth = sampleRates[0] / 1000000;
+    const maxFrequencySpan = Math.min(2.4, sampleBandwidth - 0.008);
+    if (Math.max(...frequencies) - Math.min(...frequencies) > maxFrequencySpan)
+      throw new Error(`Channels on SDR ${serial} must fit within a ${maxFrequencySpan} MHz band`);
     const gainValues = group.map(({ SDR_GAIN }) => Number(SDR_GAIN ?? 10));
     if (gainValues.some((gain) => !Number.isFinite(gain)))
       throw new Error(`Channels on SDR ${serial} need finite SDR_GAIN values`);
     const gains = new Set(gainValues);
     if (gains.size > 1) throw new Error(`Channels on SDR ${serial} must use the same SDR_GAIN`);
-    const sampleRates = new Set(
-      group.map(({ SDR_SAMPLE_RATE }) => Number(SDR_SAMPLE_RATE ?? 2560000)),
-    );
-    if (sampleRates.size > 1)
-      throw new Error(`Channels on SDR ${serial} must use the same SDR_SAMPLE_RATE`);
   }
   return channels;
 }

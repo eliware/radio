@@ -8,7 +8,9 @@ directives:
       - Read one private environment file for each Zello destination.
       - Allow one or more channel configuration files.
       - Group channels that share an SDR serial on one dongle.
-      - Require shared dongles to use matching tuner amplification and span 2.4 MHz or less.
+      - Require shared dongles to use matching tuner amplification and sample rates.
+      - Limit shared-dongle frequency spans to 2.4 MHz or less.
+      - Keep each shared channel frequency in its dongle's sample bandwidth.
       - Apply configured CTCSS squelch and notch before producing audio.
       - Send receiver audio only while its CTCSS squelch is open.
       - Keep one continuous authenticated WebSocket connection for each Zello channel.
