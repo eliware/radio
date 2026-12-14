@@ -9,6 +9,7 @@ class FakeSocket extends EventEmitter {
   commands = [];
   binaries = [];
   rejectLogon = false;
+  invalidStartStream = false;
 
   constructor() {
     super();
@@ -25,7 +26,10 @@ class FakeSocket extends EventEmitter {
     }
     const command = JSON.parse(value);
     this.commands.push(command);
-    const response = { seq: command.seq, success: true };
+    const response = {
+      seq: command.seq,
+      success: this.invalidStartStream && command.command === "start_stream" ? "yes" : true,
+    };
     if (command.command === "logon" && this.rejectLogon) {
       response.success = false;
       response.error = "rejected";
@@ -43,8 +47,19 @@ class FakeSocket extends EventEmitter {
   }
 }
 
-test("logs in with a minted production token and manages session lifecycle", async () => {
+function createConfig() {
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
+  return {
+    CHANNEL: "PD",
+    USERNAME: "radio",
+    PASSWORD: "pw",
+    ISSUER: "issuer",
+    PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
+  };
+}
+
+test("logs in with a minted production token and manages session lifecycle", async () => {
+  const config = createConfig();
   let socket;
   class TestSocket extends FakeSocket {
     constructor(url) {
@@ -53,16 +68,7 @@ test("logs in with a minted production token and manages session lifecycle", asy
       socket = this;
     }
   }
-  const session = createZelloSession(
-    {
-      CHANNEL: "PD",
-      USERNAME: "radio",
-      PASSWORD: "pw",
-      ISSUER: "issuer",
-      PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-    },
-    TestSocket,
-  );
+  const session = createZelloSession(config, TestSocket);
   await session.connect();
   expect(session.healthy()).toBe(true);
   expect(socket.url).toBe("wss://zello.io/ws");
@@ -77,14 +83,7 @@ test("logs in with a minted production token and manages session lifecycle", asy
 });
 
 test("closes a rejected login and handles socket errors", async () => {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
-  const config = {
-    CHANNEL: "PD",
-    USERNAME: "radio",
-    PASSWORD: "pw",
-    ISSUER: "issuer",
-    PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-  };
+  const config = createConfig();
   let rejectedSocket;
   class RejectSocket extends FakeSocket {
     constructor() {
@@ -118,7 +117,7 @@ test("closes a rejected login and handles socket errors", async () => {
 });
 
 test("rejects a websocket error before open so the supervisor can retry", async () => {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
+  const config = createConfig();
   class FailingSocket extends EventEmitter {
     static OPEN = 1;
     static CLOSED = 3;
@@ -134,22 +133,13 @@ test("rejects a websocket error before open so the supervisor can retry", async 
       this.emit("close");
     }
   }
-  const session = createZelloSession(
-    {
-      CHANNEL: "PD",
-      USERNAME: "radio",
-      PASSWORD: "pw",
-      ISSUER: "issuer",
-      PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-    },
-    FailingSocket,
-  );
+  const session = createZelloSession(config, FailingSocket);
   await expect(session.connect()).rejects.toThrow("opening failed");
   expect(session.healthy()).toBe(false);
 });
 
 test("keeps an overlapping logon command bound to its own socket", async () => {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
+  const config = createConfig();
   const sockets = [];
   class ControlledSocket extends EventEmitter {
     static OPEN = 1;
@@ -183,16 +173,7 @@ test("keeps an overlapping logon command bound to its own socket", async () => {
       this.emit("close");
     }
   }
-  const session = createZelloSession(
-    {
-      CHANNEL: "PD",
-      USERNAME: "radio",
-      PASSWORD: "pw",
-      ISSUER: "issuer",
-      PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-    },
-    ControlledSocket,
-  );
+  const session = createZelloSession(config, ControlledSocket);
 
   const replacedConnect = session.connect();
   sockets[0].open();
@@ -209,16 +190,7 @@ test("keeps an overlapping logon command bound to its own socket", async () => {
   expect(sockets[1].commands.map(({ command }) => command)).toEqual(["logon"]);
   session.close();
 
-  const beforeOpenSession = createZelloSession(
-    {
-      CHANNEL: "PD",
-      USERNAME: "radio",
-      PASSWORD: "pw",
-      ISSUER: "issuer",
-      PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-    },
-    ControlledSocket,
-  );
+  const beforeOpenSession = createZelloSession(config, ControlledSocket);
   const staleOpening = beforeOpenSession.connect();
   sockets[2].open();
   const activeOpening = beforeOpenSession.connect();
@@ -233,7 +205,7 @@ test("keeps an overlapping logon command bound to its own socket", async () => {
 });
 
 test("closes a failed websocket when terminate is unavailable", async () => {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
+  const config = createConfig();
   let failedSocket;
   class CloseOnlySocket extends EventEmitter {
     static OPEN = 1;
@@ -251,22 +223,13 @@ test("closes a failed websocket when terminate is unavailable", async () => {
       this.emit("close");
     }
   }
-  const session = createZelloSession(
-    {
-      CHANNEL: "PD",
-      USERNAME: "radio",
-      PASSWORD: "pw",
-      ISSUER: "issuer",
-      PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-    },
-    CloseOnlySocket,
-  );
+  const session = createZelloSession(config, CloseOnlySocket);
   await expect(session.connect()).rejects.toThrow("opening failed");
   expect(failedSocket.readyState).toBe(CloseOnlySocket.CLOSED);
 });
 
 test("rejects a websocket close before open", async () => {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 1024 });
+  const config = createConfig();
   class ClosingSocket extends EventEmitter {
     static OPEN = 1;
     static CLOSED = 3;
@@ -277,15 +240,20 @@ test("rejects a websocket close before open", async () => {
       queueMicrotask(() => this.emit("close"));
     }
   }
-  const session = createZelloSession(
-    {
-      CHANNEL: "PD",
-      USERNAME: "radio",
-      PASSWORD: "pw",
-      ISSUER: "issuer",
-      PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
-    },
-    ClosingSocket,
-  );
+  const session = createZelloSession(config, ClosingSocket);
   await expect(session.connect()).rejects.toThrow("closed before connecting");
+});
+
+test("closes a Zello session after repeated invalid command responses", async () => {
+  const config = createConfig();
+  class InvalidResponseSocket extends FakeSocket {
+    invalidStartStream = true;
+  }
+  const session = createZelloSession(config, InvalidResponseSocket);
+  await session.connect();
+  const requests = [session.startStream(), session.startStream(), session.startStream()];
+  const error = await session.waitForClose();
+  expect(error.message).toContain("3 invalid Zello responses");
+  expect(session.healthy()).toBe(false);
+  await expect(Promise.allSettled(requests)).resolves.toHaveLength(3);
 });
