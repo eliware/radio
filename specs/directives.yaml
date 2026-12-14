@@ -1,7 +1,7 @@
-version: "15.0"
+version: "19.0"
 description: Repository-specific guidance for Eliware Radio.
 directives:
-  - id: E-1400.0
+  - id: E-3080.0
     dos:
       - Run one Node.js PID 1 supervisor in one Radio container.
       - Run one RTLSDR-Airband process for one or more configured NFM channels.

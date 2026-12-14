@@ -38,5 +38,5 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY src/ ./src/
 COPY bin/radio.mjs ./bin/radio.mjs
-EXPOSE 1400
+EXPOSE 3080
 CMD ["node", "bin/radio.mjs"]

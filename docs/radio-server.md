@@ -75,8 +75,8 @@ Start the bridge and check its state:
 ```sh
 docker compose up -d --build
 docker compose ps
-curl http://127.0.0.1:1400/health
-curl http://127.0.0.1:1400/ready
+curl http://127.0.0.1:3080/health
+curl http://127.0.0.1:3080/ready
 ```
 
 The first build compiles RTLSDR-Airband and installs the Node.js dependencies. Startup needs a
@@ -141,12 +141,12 @@ are separate from the per-channel settings above.
 | Variable                      | Required | Meaning and default                                                                                              |
 | ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
 | `RADIO_CONFIG_FILES`          | No       | Non-empty JSON array of channel paths. Defaults to the application root `.env` file.                             |
-| `RADIO_HEALTH_PORT`           | No       | HTTP status port. Defaults to `1400`. Accepts integers from `0` through `65535`.                                 |
+| `RADIO_HEALTH_PORT`           | No       | HTTP status port. Defaults to `3080`. Accepts integers from `0` through `65535`.                                 |
 | `RADIO_ZELLO_DEBUG_RESPONSES` | No       | Adds sanitized values to invalid Zello response logs. Defaults to `false` in the app. Compose sets it to `true`. |
 | `LOG_LEVEL`                   | No       | Log verbosity: `debug`, `info`, `warn`, or `error`. Defaults to `info`.                                          |
 
 A value of `0` lets the operating system select a port. The Compose health check expects port
-`1400`, so keep the default when you use Compose. `RADIO_CONFIG_FILES` must contain one or more
+`3080`, so keep the default when you use Compose. `RADIO_CONFIG_FILES` must contain one or more
 non-empty file paths. For example, use `["/run/radio/channel.env", "/run/radio/channel2.env"]`.
 The container default is `/app/.env`.
 
@@ -180,7 +180,7 @@ It uses the shared `SDR_GAIN` and `SDR_SAMPLE_RATE`, an 8 kHz NFM channel filter
 
 ## Health and readiness
 
-Compose publishes the status server on `127.0.0.1:1400`, so it is available on the host only.
+Compose publishes the status server on `127.0.0.1:3080`, so it is available on the host only.
 The two HTTP routes return JSON:
 
 - `GET /health` returns HTTP 200 while the Node.js status server responds.

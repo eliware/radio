@@ -2,7 +2,7 @@
 
 ## @eliware/radio [![License](https://img.shields.io/github/license/eliware/radio)](https://github.com/eliware/radio/blob/main/LICENSE) [![CI](https://github.com/eliware/radio/actions/workflows/ci.yaml/badge.svg)](https://github.com/eliware/radio/actions/workflows/ci.yaml)
 
-NBFM receiver audio bridge to Zello channels
+Routes configured NBFM receiver audio to Zello channels with audio conversion and noise reduction.
 
 ## Table of Contents
 
@@ -15,7 +15,6 @@ NBFM receiver audio bridge to Zello channels
 - [Troubleshooting](#troubleshooting)
 - [Security](#security)
 - [Configuration](#configuration)
-- [Operations](#operations)
 - [Support](#support)
 - [Links](#links)
 - [License](#license)
@@ -39,7 +38,7 @@ Copy `.env.example` to `.env`. Set its file mode to `600`. Follow the
 
 Read the [end-user guide](docs/README.md) and its [radio bridge manual](docs/radio-server.md).
 Read [release notes](RELEASE_NOTES.md) for version changes. Read [specifications](specs/README.md)
-for repository contracts.
+for repository contracts. Run `npm run deploy:compose` to build and start the local container.
 
 ## Development
 
@@ -65,11 +64,6 @@ credentials or share configuration files.
 
 Read the [channel settings reference](docs/radio-server.md#channel-settings) for required values,
 defaults, and accepted ranges.
-
-## Operations
-
-Run `npm run deploy:compose` to build and start the local container. Follow the
-[container operations guide](docs/radio-server.md#operations) to inspect, start, or stop it.
 
 ## Support
 

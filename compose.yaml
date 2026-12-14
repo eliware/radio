@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      RADIO_HEALTH_PORT: 1400
+      RADIO_HEALTH_PORT: 3080
       RADIO_CONFIG_FILES: '["/run/radio/channel.env"]'
       RADIO_ZELLO_DEBUG_RESPONSES: "true"
       LOG_LEVEL: info
@@ -13,14 +13,14 @@ services:
     devices:
       - /dev/bus/usb:/dev/bus/usb
     ports:
-      - "127.0.0.1:1400:1400"
+      - "127.0.0.1:3080:3080"
     healthcheck:
       test:
         - CMD
         - node
         - -e
         - >-
-          fetch('http://127.0.0.1:1400/ready').then((r) => process.exit(r.ok ? 0 :
+          fetch('http://127.0.0.1:3080/ready').then((r) => process.exit(r.ok ? 0 :
           1)).catch(() => process.exit(1))
       interval: 15s
       timeout: 3s

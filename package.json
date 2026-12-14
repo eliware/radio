@@ -1,13 +1,17 @@
 {
   "name": "@eliware/radio",
-  "version": "15.2.3",
+  "version": "19.0.0",
   "type": "module",
-  "description": "NBFM receiver audio bridge to Zello channels",
+  "description": "Routes configured NBFM receiver audio to Zello channels with audio conversion and noise reduction.",
   "keywords": [
-    "radio",
+    "audio-streaming",
+    "ctcss",
+    "docker",
+    "nbfm",
+    "radio-bridge",
+    "rnnoise",
     "rtl-sdr",
-    "zello",
-    "nbfm"
+    "zello"
   ],
   "private": true,
   "bin": {
@@ -26,14 +30,14 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@eliware/common": "^15.0.1",
-    "@eliware/resampler": "^15.1.0",
+    "@eliware/common": "^19.0.0",
+    "@eliware/resampler": "^19.0.0",
     "@shiguredo/rnnoise-wasm": "^2025.1.5",
     "opusscript": "^0.1.1",
-    "ws": "^8.23.0"
+    "ws": "^8.23.2"
   },
   "devDependencies": {
-    "@eliware/test": "^15.2.0"
+    "@eliware/test": "^19.0.0"
   },
   "jest": {
     "testEnvironment": "node",
@@ -82,7 +86,7 @@
     "url": "https://github.com/eliware/radio/issues"
   },
   "eliware": {
-    "id": "E-1400",
+    "id": "E-3080",
     "apply": [
       "general",
       "application"

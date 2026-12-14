@@ -1,15 +1,19 @@
 # Release Notes
 
-## 15.2.3 — 2026-11-29
+## 19.0.0 — 2026-12-14
 
 ### Added
 
 - Supports per-dongle `SDR_SAMPLE_RATE` values in channel environment files.
-- Validates RTL-SDR sample-rate ranges and matching rates for channels on one dongle.
 
 ### Changed
 
-- Updates resolved dependencies, with `@eliware/common` 15.2.0 and `ws` 8.23.1.
+- Applies the audited package description and keywords.
+- Sets the default HTTP status port to repository ID 3080.
+- Updates `@eliware/common`, `@eliware/resampler`, and `@eliware/test` to 19.0.0.
+- Updates `ws` to 8.23.2.
+- Updates the package development version to 19.0.0.
+- Validates RTL-SDR sample-rate ranges and matching rates for channels on one dongle.
 
 ## 15.2.2 — 2026-11-24
 

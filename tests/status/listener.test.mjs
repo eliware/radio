@@ -84,7 +84,7 @@ test("uses the default health port when the environment is unset", async () => {
         createServer: () => server,
       },
     );
-    expect(server.listen).toHaveBeenCalledWith(1400, "0.0.0.0", expect.any(Function));
+    expect(server.listen).toHaveBeenCalledWith(3080, "0.0.0.0", expect.any(Function));
   } finally {
     if (previousPort !== undefined) process.env.RADIO_HEALTH_PORT = previousPort;
   }
