@@ -1,6 +1,6 @@
 {
   "name": "@eliware/radio",
-  "version": "19.0.0",
+  "version": "20.1.0",
   "type": "module",
   "description": "Routes configured NBFM receiver audio to Zello channels with audio conversion and noise reduction.",
   "keywords": [
@@ -30,14 +30,14 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@eliware/common": "^19.0.0",
-    "@eliware/resampler": "^19.0.0",
+    "@eliware/common": "20.1.0",
+    "@eliware/resampler": "20.1.0",
     "@shiguredo/rnnoise-wasm": "^2025.1.5",
     "opusscript": "^0.1.1",
     "ws": "^8.23.2"
   },
   "devDependencies": {
-    "@eliware/test": "^19.0.0"
+    "@eliware/test": "20.1.0"
   },
   "jest": {
     "testEnvironment": "node",
@@ -91,5 +91,11 @@
       "general",
       "application"
     ]
+  },
+  "overrides": {
+    "@eliware/test": {
+      "glob": "14.0.9",
+      "minimatch": "^11.0.13"
+    }
   }
 }

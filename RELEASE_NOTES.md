@@ -1,5 +1,12 @@
 # Release Notes
 
+## 20.1.0 — 2026-12-14
+
+### Changed
+
+- Updates the shared audio and runtime dependencies to 20.1.0.
+- Updates the test harness to 20.1.0 and scopes its glob and minimatch overrides.
+
 ## 19.0.0 — 2026-12-14
 
 ### Added
