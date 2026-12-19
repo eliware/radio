@@ -1,5 +1,12 @@
 # Release Notes
 
+## 21.0.0 — 2026-12-19
+
+### Changed
+
+- Updates the shared audio and runtime dependencies to 21.0.0.
+- Updates the test harness to 21.0.0.
+
 ## 20.1.0 — 2026-12-14
 
 ### Changed
