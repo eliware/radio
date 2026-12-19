@@ -1,6 +1,6 @@
 import { Resampler } from "@eliware/resampler";
 import { SAMPLE_RATE } from "./codec.mjs";
-import convertFloatPcmToS16le from "./pcm-conversion.mjs";
+import convertFloatPcmToS16le from "./resampler/conversion.mjs";
 
 const AIRBAND_RATE = 16000;
 

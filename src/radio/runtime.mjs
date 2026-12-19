@@ -1,3 +1,4 @@
+import closeChannelSessions from "./sessions.mjs";
 import { chmod, writeFile } from "node:fs/promises";
 import redactError from "../logging/safe-error.mjs";
 import releaseSecretsAndRedact from "../logging/release-secrets-and-redact.mjs";
@@ -56,7 +57,7 @@ export default async function createRadioRuntime({
     inputs = createRadioInputs(channels, broadcastify.outputs, rnnoise, makeInput, reportError);
   } catch (error) {
     await closeRadioResources(
-      { inputs, broadcastify, sessions: { close: async () => closeChannelSessions(channels) } },
+      { inputs, broadcastify, sessions: { close: () => closeChannelSessions(channels) } },
       { ignoreErrors: true },
     );
     throw releaseSecretsAndRedact(releaseSecrets, error);
@@ -69,7 +70,7 @@ export default async function createRadioRuntime({
     const safeError = redactError(listenFailure.reason);
     try {
       await closeRadioResources(
-        { inputs, broadcastify, sessions: { close: async () => closeChannelSessions(channels) } },
+        { inputs, broadcastify, sessions: { close: () => closeChannelSessions(channels) } },
         { ignoreErrors: true },
       );
     } finally {
@@ -110,8 +111,4 @@ export default async function createRadioRuntime({
       broadcastify: broadcastify.status(channels),
     }),
   };
-}
-
-async function closeChannelSessions(channels) {
-  await Promise.allSettled(channels.map(({ session }) => session.close()));
 }
