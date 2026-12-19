@@ -36,6 +36,7 @@ export default function createTransmissionStart({
       })
       .catch((error) => {
         finishTransmission();
+        if (isClosed()) return;
         const retryDelay = recovery.failed(error);
         retryTimer = setTimeoutImpl(() => {
           retryTimer = undefined;

@@ -57,3 +57,18 @@ test("returns false when the encoder child is unavailable", () => {
   });
   expect(pump()).toBe(false);
 });
+
+test("waits for a replacement child after a pipe write fails", () => {
+  let child = childProcess();
+  child.stdin.write.mockImplementation(() => {
+    throw new Error("failed");
+  });
+  const nextPcm = jest.fn(() => Buffer.alloc(960));
+  const pump = createBroadcastifyPipePump({ getChild: () => child, nextPcm, onError: jest.fn() });
+  pump();
+  expect(pump()).toBe(false);
+  expect(nextPcm).toHaveBeenCalledTimes(1);
+  child = childProcess();
+  expect(pump()).toBe(true);
+  expect(nextPcm).toHaveBeenCalledTimes(2);
+});

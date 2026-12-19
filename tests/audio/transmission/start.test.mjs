@@ -102,3 +102,25 @@ test("waits for an abandoned stream to stop before starting another", () => {
   expect(state.recovery.stopAbandoned).toHaveBeenCalledTimes(1);
   expect(state.session.startStream).not.toHaveBeenCalled();
 });
+
+test("does not schedule a retry when startup fails after shutdown", async () => {
+  let closed = false;
+  let rejectStart;
+  const state = dependencies({
+    isClosed: () => closed,
+    session: {
+      healthy: () => true,
+      startStream: () =>
+        new Promise((_resolve, reject) => {
+          rejectStart = reject;
+        }),
+    },
+  });
+  state.start.begin();
+  closed = true;
+  state.start.close();
+  rejectStart(new Error("closed"));
+  await state.start.wait();
+  expect(state.timers).toHaveLength(0);
+  expect(state.recovery.failed).not.toHaveBeenCalled();
+});
