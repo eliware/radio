@@ -1,11 +1,16 @@
 # Release Notes
 
-## 21.0.0 — 2026-12-19
+## 21.0.0 — 2026-12-14
 
 ### Changed
 
 - Updates the shared audio and runtime dependencies to 21.0.0.
-- Updates the test harness to 21.0.0.
+- Updates the test harness to 21.0.0 and refreshes the WebSocket dependency.
+
+### Fixed
+
+- Prevents transmission retries after shutdown.
+- Stops writes to a failed Broadcastify audio pipe until the process changes.
 
 ## 20.1.0 — 2026-12-14
 

@@ -175,7 +175,7 @@ The `/ready` route returns HTTP 503 until every channel recovers.
 
 Broadcastify retries start at one second and double to five minutes. A stable process resets the
 retry interval after 60 seconds. A failed Broadcastify process does not stop Zello audio or the other
-channel output. The app suppresses repeated matching component errors for 60 seconds. Later error
+channel output. The app stops writes to a failed audio pipe until the process changes. The app suppresses repeated matching component errors for 60 seconds. Later error
 reports include the suppression count and error details.
 
 Airband groups channels by `SDR_SERIAL` and sets each dongle's center frequency between its lowest
