@@ -1,3 +1,4 @@
+import createBroadcastifyOutput from "./output.mjs";
 import getBroadcastifySettings from "./settings.mjs";
 import createBroadcastifyStream from "./stream.mjs";
 import createBroadcastifySupervisor from "./supervisor.mjs";
@@ -18,21 +19,7 @@ export default async function createBroadcastifyRuntime(
           onError,
           getChild: () => supervisor.child,
         });
-        outputs.push({
-          channel: config.CHANNEL,
-          write: stream.write,
-          ready: supervisor.ready,
-          status: supervisor.status,
-          close: async () => {
-            const results = await Promise.allSettled(
-              [stream.close, supervisor.close].map((close) =>
-                Promise.resolve().then(() => close()),
-              ),
-            );
-            const failure = results.find(({ status }) => status === "rejected");
-            if (failure) throw failure.reason;
-          },
-        });
+        outputs.push(createBroadcastifyOutput(config.CHANNEL, stream, supervisor));
       } catch (error) {
         await Promise.resolve(supervisor.close()).catch(onError);
         throw error;

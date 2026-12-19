@@ -1,3 +1,4 @@
+import closeTransmission from "./transmission/shutdown.mjs";
 import createNoisePipeline from "./noise-pipeline.mjs";
 import createAudioStreamRecovery from "./transmission/recovery.mjs";
 import createTransmissionIdle from "./transmission/idle.mjs";
@@ -84,21 +85,17 @@ export default function createAudioTransmission({
     },
     recovery,
   });
-  async function close() {
-    if (closed) return;
-    closed = true;
-    idle.reset();
-    start.close();
-    recovery.cancelAbandonedStop();
-    if (start.isStarting) await start.wait();
-    try {
-      await recovery.stopAbandoned();
-      await end(true);
-      await recovery.stopAbandoned();
-    } finally {
-      sender.close();
-    }
-  }
+  const close = closeTransmission({
+    isClosed: () => closed,
+    markClosed: () => {
+      closed = true;
+    },
+    idle,
+    start,
+    recovery,
+    end,
+    sender,
+  });
 
   return {
     receive(packet) {

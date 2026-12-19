@@ -1,4 +1,5 @@
 import sanitizeMetadata from "../logging/metadata.mjs";
+import createResponseDiagnostics from "./diagnostics.mjs";
 import { privateKeys } from "../logging/log-record.mjs";
 import { knownSecrets } from "../logging/secrets.mjs";
 import { logger } from "../logger.mjs";
@@ -15,7 +16,7 @@ export default function listenForZelloResponses(
   let invalidCount = 0;
   let invalidSince = 0;
   let invalidResponses = [];
-  const lastCommandErrorLogAt = new Map();
+  const diagnostics = createResponseDiagnostics({ diagnoseResponseValues, log, now });
   const onMessage = (data) => {
     if (!isActive()) return;
     let response;
@@ -68,20 +69,7 @@ export default function listenForZelloResponses(
     else {
       invalidCount = 0;
       invalidResponses = [];
-      if (diagnoseResponseValues && typeof response.error === "string") {
-        const command = pending.command ?? "unknown";
-        const channel = pending.channel;
-        const key = `${command}:${channel ?? ""}`;
-        const currentTime = now();
-        if (currentTime - (lastCommandErrorLogAt.get(key) ?? 0) >= 60000) {
-          lastCommandErrorLogAt.set(key, currentTime);
-          log.warn("Zello command returned an error", {
-            command,
-            ...(channel && { channel }),
-            response: sanitizeMetadata(response, knownSecrets, privateKeys),
-          });
-        }
-      }
+      diagnostics.commandError(response, pending);
       pending.reject(new Error(response.error ?? "Zello request failed"));
     }
     if (typeof response.success === "boolean" && response.success) {
